@@ -1,0 +1,415 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ShoppingBag, 
+  Truck, 
+  ShieldCheck, 
+  CreditCard, 
+  Smartphone, 
+  MapPin, 
+  ChevronRight, 
+  Menu, 
+  X,
+  Star,
+  Info,
+  ChevronLeft
+} from 'lucide-react';
+
+const App = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [cart, setCart] = useState([]);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [voucher, setVoucher] = useState('');
+  const [shippingOption, setShippingOption] = useState('standard');
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    {
+      title: "Koleksi Snacks Eksklusif",
+      description: "Dari cokelat Belgia hingga biskuit mentega Prancis, temukan camilan terbaik Eropa.",
+      image: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&q=80&w=1200",
+      category: "Snacks"
+    },
+    {
+      title: "Minuman Segar & Premium",
+      description: "Nikmati kopi panggang Italia dan sparkling water pegunungan Alpen.",
+      image: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&q=80&w=1200",
+      category: "Beverages"
+    },
+    {
+      title: "Bahan Masakan Autentik",
+      description: "Minyak zaitun murni dan saus pasta tradisional untuk dapur bintang lima Anda.",
+      image: "https://images.unsplash.com/photo-1474979266404-7eaacbadcbaf?auto=format&fit=crop&q=80&w=1200",
+      category: "Pantry"
+    }
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const nextSlide = () => setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+  const prevSlide = () => setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+
+  const products = [
+    { id: 1, name: 'Belgian Truffle Chocolate', category: 'Chocolate', price: 145000, image: 'https://images.unsplash.com/photo-1548907040-4baa42d10079?auto=format&fit=crop&q=80&w=400', tag: 'Best Seller' },
+    { id: 2, name: 'Italian Extra Virgin Olive Oil', category: 'Pantry', price: 289000, image: 'https://images.unsplash.com/photo-1474979266404-7eaacbadcbaf?auto=format&fit=crop&q=80&w=400', tag: 'Premium' },
+    { id: 3, name: 'French Butter Croissants', category: 'Biscuits', price: 85000, image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=400', tag: 'New' },
+    { id: 4, name: 'European Roasted Coffee', category: 'Beverages', price: 195000, image: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&q=80&w=400', tag: 'Flash Sale' },
+  ];
+
+  const addToCart = (product) => {
+    setCart([...cart, product]);
+  };
+
+  const totalPrice = cart.reduce((sum, item) => sum + item.price, 0);
+  const shippingCost = shippingOption === 'instant' ? 50000 : 20000;
+  const discount = voucher.toUpperCase() === 'FIRSTEURO' ? totalPrice * 0.1 : 0;
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-slate-900 overflow-x-hidden font-sansation-reg">
+      {/* Custom Font Styling */}
+      <style>{`
+        /* Menggunakan font sans-serif modern yang menyerupai Sansation */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800&display=swap');
+        
+        .font-sansation-bold {
+          font-family: 'Outfit', sans-serif;
+          font-weight: 770; /* Mendekati Bold 770 */
+          letter-spacing: -0.02em;
+        }
+
+        .font-sansation-reg {
+          font-family: 'Outfit', sans-serif;
+          font-weight: 400; /* Regular 400 */
+        }
+
+        @keyframes slide-in-right {
+          from { transform: translateX(100%); }
+          to { transform: translateX(0); }
+        }
+        .animate-slide-in-right {
+          animation: slide-in-right 0.3s ease-out forwards;
+        }
+      `}</style>
+
+      {/* Header */}
+      <nav className="bg-[#003399] text-white sticky top-0 z-50 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex items-center gap-2">
+              <div className="bg-yellow-400 p-1 rounded">
+                <ShoppingBag className="text-[#003399]" size={24} />
+              </div>
+              <span className="text-2xl font-sansation-bold tracking-tight">EuroSnacks</span>
+            </div>
+
+            <div className="hidden md:flex space-x-8 text-xs font-bold uppercase tracking-widest">
+              <a href="#" className="hover:text-yellow-400 transition">Snacks</a>
+              <a href="#" className="hover:text-yellow-400 transition">Beverages</a>
+              <a href="#" className="hover:text-yellow-400 transition">Pantry</a>
+              <a href="#" className="hover:text-yellow-400 transition">Special Offers</a>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <button onClick={() => setShowCheckout(true)} className="relative p-2 hover:bg-blue-800 rounded-full transition">
+                <ShoppingBag size={24} />
+                {cart.length > 0 && (
+                  <span className="absolute top-0 right-0 bg-yellow-400 text-[#003399] text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-[#003399]">
+                    {cart.length}
+                  </span>
+                )}
+              </button>
+              <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Slider Section */}
+      <section className="relative h-[650px] w-full bg-[#003399] overflow-hidden">
+        {slides.map((slide, index) => (
+          <div
+            key={index}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              index === currentSlide ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 via-blue-900/40 to-transparent z-10" />
+            <img 
+              src={slide.image} 
+              className="w-full h-full object-cover object-center" 
+              alt={slide.title}
+            />
+            <div className="absolute inset-0 z-20 flex items-center">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-white">
+                <div className={`transition-all duration-700 delay-300 transform ${index === currentSlide ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
+                  <span className="inline-block bg-yellow-400 text-[#003399] px-4 py-1 rounded-sm text-xs font-bold uppercase tracking-widest mb-6">
+                    Euro Premium: {slide.category}
+                  </span>
+                  <h1 className="text-5xl md:text-7xl font-sansation-bold mb-6 max-w-3xl leading-tight">
+                    {slide.title}
+                  </h1>
+                  <p className="text-lg md:text-xl mb-10 text-blue-50 max-w-xl font-sansation-reg opacity-90">
+                    {slide.description}
+                  </p>
+                  <div className="flex flex-wrap gap-4">
+                    <button className="bg-yellow-400 hover:bg-yellow-500 text-[#003399] px-10 py-4 rounded-sm font-bold transition transform hover:translate-y-[-2px] shadow-lg">
+                      BELANJA SEKARANG
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {/* Slider Controls */}
+        <button onClick={prevSlide} className="absolute left-6 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 hover:bg-black/40 text-white transition backdrop-blur-sm">
+          <ChevronLeft size={28} />
+        </button>
+        <button onClick={nextSlide} className="absolute right-6 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/20 hover:bg-black/40 text-white transition backdrop-blur-sm">
+          <ChevronRight size={28} />
+        </button>
+
+        <div className="absolute bottom-10 left-10 z-30 flex gap-3">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrentSlide(i)}
+              className={`h-1.5 transition-all duration-500 ${
+                i === currentSlide ? 'w-12 bg-yellow-400' : 'w-4 bg-white/30 hover:bg-white/60'
+              }`}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Trust Badges */}
+      <div className="bg-white border-b font-sansation-reg">
+        <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="flex flex-col items-center text-center gap-2 group">
+            <div className="p-3 bg-blue-50 rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
+              <Truck size={24} />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-wider">Pengiriman Instan</span>
+          </div>
+          <div className="flex flex-col items-center text-center gap-2 group">
+            <div className="p-3 bg-blue-50 rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
+              <ShieldCheck size={24} />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-wider">100% Produk Original</span>
+          </div>
+          <div className="flex flex-col items-center text-center gap-2 group">
+            <div className="p-3 bg-blue-50 rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
+              <CreditCard size={24} />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-wider">Pembayaran Aman</span>
+          </div>
+          <div className="flex flex-col items-center text-center gap-2 group">
+            <div className="p-3 bg-blue-50 rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
+              <MapPin size={24} />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-wider">Cakupan Luas</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Product Grid */}
+      <main className="max-w-7xl mx-auto px-4 py-20">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-4">
+          <div>
+            <h2 className="text-4xl md:text-5xl font-sansation-bold text-slate-900 leading-tight">Rekomendasi Terkini</h2>
+            <div className="h-1 w-20 bg-yellow-400 mt-4"></div>
+            <p className="text-slate-500 mt-6 font-sansation-reg text-lg">Kurasi produk terbaik Eropa untuk kebutuhan harian Anda.</p>
+          </div>
+          <button className="text-[#003399] font-bold flex items-center gap-2 hover:gap-4 transition-all duration-300 font-sansation-reg border-b-2 border-transparent hover:border-yellow-400 pb-1">
+            Lihat Semua Produk <ChevronRight size={20} />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          {products.map((product) => (
+            <div key={product.id} className="bg-white rounded-sm shadow-sm border border-gray-100 overflow-hidden group hover:shadow-2xl transition-all duration-500">
+              <div className="relative aspect-[4/5] overflow-hidden">
+                <img 
+                  src={product.image} 
+                  alt={product.name} 
+                  className="w-full h-full object-cover transform group-hover:scale-105 transition duration-700"
+                />
+                <div className="absolute top-4 left-4 flex flex-col gap-2">
+                  <span className="bg-yellow-400 text-[#003399] text-[10px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest shadow-md">
+                    {product.tag}
+                  </span>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-gradient-to-t from-black/60 to-transparent">
+                   <button 
+                    onClick={() => addToCart(product)}
+                    className="w-full bg-white text-[#003399] py-3 rounded-sm font-bold flex items-center justify-center gap-2 hover:bg-yellow-400 transition"
+                  >
+                    <ShoppingBag size={18} /> TAMBAHKAN
+                  </button>
+                </div>
+              </div>
+              <div className="p-6 font-sansation-reg">
+                <span className="text-[10px] text-blue-600 font-bold uppercase tracking-[0.2em]">{product.category}</span>
+                <h3 className="font-bold text-lg mt-2 group-hover:text-blue-700 transition leading-snug">{product.name}</h3>
+                <div className="flex justify-between items-center mt-6">
+                  <span className="text-xl font-sansation-bold text-slate-900">
+                    Rp {product.price.toLocaleString('id-ID')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </main>
+
+      {/* Checkout Sidebar Overlay */}
+      {showCheckout && (
+        <div className="fixed inset-0 z-[100] flex justify-end font-sansation-reg">
+          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowCheckout(false)}></div>
+          <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-slide-in-right">
+            <div className="p-8 border-b flex justify-between items-center">
+              <h2 className="text-2xl font-sansation-bold flex items-center gap-3 text-[#003399]">
+                <ShoppingBag /> TAS BELANJA
+              </h2>
+              <button onClick={() => setShowCheckout(false)} className="p-2 hover:bg-gray-100 rounded-full transition">
+                <X />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-8 space-y-6">
+              {cart.length === 0 ? (
+                <div className="text-center py-24">
+                  <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <ShoppingBag className="text-gray-300" size={40} />
+                  </div>
+                  <p className="text-gray-500 font-sansation-reg">Tas belanja Anda masih kosong.</p>
+                </div>
+              ) : (
+                cart.map((item, idx) => (
+                  <div key={idx} className="flex gap-4 p-4 bg-gray-50 rounded-sm border border-gray-200">
+                    <img src={item.image} className="w-20 h-20 rounded-sm object-cover" alt={item.name} />
+                    <div className="flex-1">
+                      <h4 className="font-bold text-sm leading-tight mb-1">{item.name}</h4>
+                      <p className="text-blue-700 font-sansation-bold">Rp {item.price.toLocaleString('id-ID')}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+
+              {cart.length > 0 && (
+                <div className="mt-8 space-y-8">
+                  {/* Voucher */}
+                  <div>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3 block">Kode Promo</label>
+                    <div className="flex gap-2">
+                      <input 
+                        type="text" 
+                        placeholder="MASUKKAN KODE" 
+                        value={voucher}
+                        onChange={(e) => setVoucher(e.target.value)}
+                        className="flex-1 border-b-2 border-gray-200 px-2 py-2 text-sm focus:border-[#003399] outline-none bg-transparent transition"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Payment Method Selector */}
+                  <div>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3 block">Metode Pembayaran</label>
+                    <div className="space-y-3">
+                      {['E-Wallet (QRIS)', 'Debit/Kredit (Visa/MC)', 'Cash on Delivery (COD)'].map((method) => (
+                        <button 
+                          key={method}
+                          onClick={() => setPaymentMethod(method)}
+                          className={`w-full flex justify-between items-center p-4 border rounded-sm text-sm transition-all ${paymentMethod === method ? 'border-[#003399] bg-blue-50 font-bold' : 'border-gray-200 hover:border-gray-400'}`}
+                        >
+                          {method}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="p-8 border-t bg-gray-50">
+                <div className="space-y-3 mb-8">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Subtotal</span>
+                    <span className="font-medium">Rp {totalPrice.toLocaleString('id-ID')}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Biaya Pengiriman</span>
+                    <span className="font-medium">Rp {shippingCost.toLocaleString('id-ID')}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-sm text-green-600 font-bold">
+                      <span>Voucher Discount</span>
+                      <span>-Rp {discount.toLocaleString('id-ID')}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-xl font-sansation-bold border-t border-gray-200 pt-4 mt-4">
+                    <span>TOTAL</span>
+                    <span className="text-[#003399]">Rp {(totalPrice + shippingCost - discount).toLocaleString('id-ID')}</span>
+                  </div>
+                </div>
+
+                <button 
+                  disabled={!paymentMethod}
+                  className={`w-full py-5 rounded-sm font-bold transition-all shadow-xl flex items-center justify-center gap-3 tracking-widest ${paymentMethod ? 'bg-[#003399] text-white hover:bg-blue-800' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
+                >
+                  KONFIRMASI PEMBAYARAN <ChevronRight size={18} />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-gray-400 py-16 px-4 font-sansation-reg">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-16">
+          <div className="col-span-1 md:col-span-2">
+            <div className="flex items-center gap-2 text-white mb-8">
+              <ShoppingBag className="text-yellow-400" />
+              <span className="text-3xl font-sansation-bold tracking-tight">EuroSnacks</span>
+            </div>
+            <p className="max-w-md mb-8 leading-loose opacity-70">
+              E-commerce kurasi khusus produk makanan dan minuman impor autentik dari seluruh penjuru Eropa. Menjamin kualitas terbaik dengan standar pelayanan premium.
+            </p>
+          </div>
+          <div>
+            <h4 className="text-white font-sansation-bold mb-8 uppercase tracking-widest text-xs">Informasi</h4>
+            <ul className="space-y-4 text-sm opacity-80">
+              <li><a href="#" className="hover:text-yellow-400 transition">Tentang Kami</a></li>
+              <li><a href="#" className="hover:text-yellow-400 transition">Cara Belanja</a></li>
+              <li><a href="#" className="hover:text-yellow-400 transition">Pengiriman & Retur</a></li>
+              <li><a href="#" className="hover:text-yellow-400 transition">Hubungi Kami</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-white font-sansation-bold mb-8 uppercase tracking-widest text-xs">Sosial Media</h4>
+            <ul className="space-y-4 text-sm opacity-80">
+              <li><a href="#" className="hover:text-yellow-400 transition">Instagram</a></li>
+              <li><a href="#" className="hover:text-yellow-400 transition">TikTok</a></li>
+              <li><a href="#" className="hover:text-yellow-400 transition">WhatsApp Business</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto border-t border-slate-800 mt-16 pt-10 text-center text-[10px] uppercase tracking-[0.4em] opacity-40">
+          © 2024 EuroSnacks International. Developed for Luxury Taste.
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
